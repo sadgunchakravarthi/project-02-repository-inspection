@@ -1,0 +1,35 @@
+name: Troubleshooting 09 fixed
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  inspect-runner:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Inspect repository
+        run: |
+          pwd
+          ls -la
+          git status --short
+
+      - name: Execute temporary script
+        run: |
+          printf '#!/usr/bin/env bash\necho Hello\n' > "$RUNNER_TEMP/interpreter-lab.sh"
+          chmod u+x "$RUNNER_TEMP/interpreter-lab.sh"
+          "$RUNNER_TEMP/interpreter-lab.sh"
+

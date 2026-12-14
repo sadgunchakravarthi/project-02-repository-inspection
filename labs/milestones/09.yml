@@ -1,0 +1,58 @@
+name: Milestone 09 Learning Lab
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  inspect-runner:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository into shallow-repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+          path: shallow-repo
+
+      - name: Checkout repository into full-repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          path: full-repo
+          ref: ${{ github.sha }}
+
+      - name: Compare history
+        run: |
+          git -C shallow-repo rev-parse --is-shallow-repository
+          git -C shallow-repo rev-list --count HEAD
+          git -C full-repo rev-parse --is-shallow-repository
+          git -C full-repo rev-list --count HEAD
+          test "$(git -C shallow-repo rev-parse HEAD)" = "$(git -C full-repo rev-parse HEAD)"
+
+      - name: Checkout repository into sparse-repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+          path: sparse-repo
+          ref: ${{ github.sha }}
+          sparse-checkout: |
+            scripts
+            src
+
+      - name: Inspect sparse working tree
+        working-directory: sparse-repo
+        run: |
+          ls -la
+          git sparse-checkout list
+          bash scripts/inspect-repository.sh
+

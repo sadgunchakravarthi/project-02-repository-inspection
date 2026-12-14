@@ -1,0 +1,66 @@
+name: Milestone 05 Learning Lab
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  inspect-runner:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Inspect runner before checkout
+        run: |
+          printf 'User: %s\n' "$(whoami)"
+          pwd
+          ls -la
+          git --version
+          printf 'OS: %s | Architecture: %s\n' "$RUNNER_OS" "$RUNNER_ARCH"
+          printf 'Home: %s\nWorkspace: %s\nTemp: %s\n' "$HOME" "$GITHUB_WORKSPACE" "$RUNNER_TEMP"
+          ls -ld "$HOME" "$GITHUB_WORKSPACE" "$RUNNER_TEMP"
+
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Inspect repository after checkout
+        run: |
+          pwd
+          ls -la
+          git status
+          git rev-parse HEAD
+          git log -1 --oneline
+
+      - name: Create workspace and temporary files
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/runner-lab" "$RUNNER_TEMP/runner-lab"
+          touch "$GITHUB_WORKSPACE/runner-lab/workspace.txt"
+          echo "Workspace file" > "$GITHUB_WORKSPACE/runner-lab/workspace.txt"
+          echo "Temporary file" > "$RUNNER_TEMP/runner-lab/temp.txt"
+          realpath runner-lab/workspace.txt
+          realpath "$RUNNER_TEMP/runner-lab/temp.txt"
+          cat "$GITHUB_WORKSPACE/runner-lab/workspace.txt" "$RUNNER_TEMP/runner-lab/temp.txt"
+          git status --short
+
+      - name: Change shell directory
+        run: |
+          echo "PID: $$"
+          cd runner-lab
+          pwd
+
+      - name: Observe independent shell
+        working-directory: runner-lab
+        run: |
+          echo "PID: $$"
+          pwd
+          cat workspace.txt
+          set -o
+

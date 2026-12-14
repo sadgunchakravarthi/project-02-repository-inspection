@@ -1,0 +1,28 @@
+name: Repository Inspection Learning Lab
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-runner:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Observe unspecified shell
+        run: |
+          false | true
+          echo "Default shell continued"
+
+      - name: Observe explicit Bash pipefail
+        shell: bash
+        run: |
+          if false | true; then
+            echo "ERROR: pipeline unexpectedly succeeded" >&2
+            exit 1
+          else
+            echo "Explicit Bash detected pipeline failure"
+          fi
+

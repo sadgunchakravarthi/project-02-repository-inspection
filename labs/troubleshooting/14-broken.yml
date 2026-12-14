@@ -1,0 +1,28 @@
+name: Troubleshooting 14 broken
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  inspect-runner:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+          ref: refs/heads/nonexistent-lab-branch
+
+      - name: Execute inspection script
+        run: |
+          bash scripts/inspect-repository.sh
+

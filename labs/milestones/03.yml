@@ -1,0 +1,41 @@
+name: Milestone 03 Learning Lab
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  inspect-runner:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Inspect runner before checkout
+        run: |
+          printf 'User: %s\n' "$(whoami)"
+          pwd
+          ls -la
+          git --version
+          printf 'OS: %s | Architecture: %s\n' "$RUNNER_OS" "$RUNNER_ARCH"
+          printf 'Home: %s\nWorkspace: %s\nTemp: %s\n' "$HOME" "$GITHUB_WORKSPACE" "$RUNNER_TEMP"
+          ls -ld "$HOME" "$GITHUB_WORKSPACE" "$RUNNER_TEMP"
+
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Inspect repository after checkout
+        run: |
+          pwd
+          ls -la
+          git status
+          git rev-parse HEAD
+          git log -1 --oneline
+

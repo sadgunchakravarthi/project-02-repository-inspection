@@ -1,0 +1,80 @@
+name: Milestone 10 Learning Lab
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  inspect-runner:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Inspect runner before checkout
+        run: |
+          printf 'User: %s\n' "$(whoami)"
+          pwd
+          ls -la
+          git --version
+          printf 'OS: %s | Architecture: %s\n' "$RUNNER_OS" "$RUNNER_ARCH"
+          printf 'Home: %s\nWorkspace: %s\nTemp: %s\n' "$HOME" "$GITHUB_WORKSPACE" "$RUNNER_TEMP"
+          ls -ld "$HOME" "$GITHUB_WORKSPACE" "$RUNNER_TEMP"
+
+      - name: Inspect workflow metadata
+        env:
+          EVENT_REF: ${{ github.ref_name }}
+          EVENT_ACTOR: ${{ github.actor }}
+        run: |
+          printf 'Repository: %s\n' "$GITHUB_REPOSITORY"
+          printf 'Event: %s\nRef: %s\nActor: %s\n' "$GITHUB_EVENT_NAME" "$EVENT_REF" "$EVENT_ACTOR"
+          printf 'Run: %s | Number: %s | Attempt: %s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_NUMBER" "$GITHUB_RUN_ATTEMPT"
+
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Inspect checked-out workspace
+        run: |
+          pwd
+          ls -la
+          realpath src/app.py
+          git status --short
+          git rev-parse --is-shallow-repository
+
+      - name: Validate revision and Bash syntax
+        run: |
+          CURRENT_COMMIT=$(git rev-parse HEAD)
+          printf 'Expected: %s\nActual: %s\n' "$GITHUB_SHA" "$CURRENT_COMMIT"
+          if [ "$CURRENT_COMMIT" != "$GITHUB_SHA" ]; then
+            echo "ERROR: Checked-out revision mismatch." >&2
+            exit 1
+          fi
+          bash -n scripts/inspect-repository.sh
+
+      - name: Prepare temporary report location
+        run: |
+          REPORT_DIR=$(mktemp -d "$RUNNER_TEMP/repository-inspection.XXXXXX")
+          REPORT_FILE="$REPORT_DIR/inspection.txt"
+          printf 'REPORT_FILE=%s\n' "$REPORT_FILE" >> "$GITHUB_ENV"
+          printf 'Report destination: %s\n' "$REPORT_FILE"
+
+      - name: Generate repository inspection report
+        working-directory: .
+        run: |
+          bash scripts/inspect-repository.sh | tee "$REPORT_FILE"
+
+      - name: Verify report from previous step
+        run: |
+          test -s "$REPORT_FILE"
+          grep -Fx -- "Commit: $GITHUB_SHA" "$REPORT_FILE"
+          grep -Fx -- "Inspection complete" "$REPORT_FILE"
+          ls -l "$REPORT_FILE"
+          echo "Repository inspection successful."
+

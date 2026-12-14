@@ -1,0 +1,21 @@
+name: Troubleshooting 01 broken
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  inspect-runner:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Inspect Git before checkout
+        run: |
+          git status
+
